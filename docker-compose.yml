@@ -1,0 +1,20 @@
+# Two chat nodes sharing one Redis. Open :8003 and :8013 in two windows.
+x-node: &node
+  build: .
+  environment:
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY first}
+  depends_on: [redis]
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis-data:/data"]
+  node1:
+    <<: *node
+    ports: ["8003:8003"]
+  node2:
+    <<: *node
+    ports: ["8013:8003"]
+volumes:
+  redis-data:
